@@ -322,7 +322,7 @@ function save(){
   catch(e){toast('Não foi possível salvar o backup local')}
   if(cloudReady)queueCloudSave();
 }
-function getPin(){try{return localStorage.getItem(PINKEY)||'1234'}catch(e){return'1234'}}
+function getPin(){try{return localStorage.getItem(PINKEY)||'02122026'}catch(e){return'02122026'}}
 
 let tech=false, brandFilter='Todas';
 const $=s=>document.querySelector(s);
