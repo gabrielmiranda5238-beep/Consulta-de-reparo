@@ -209,8 +209,6 @@ body.tech .fab{display:flex}
 .cloud-card p{color:var(--muted);font-size:13px;line-height:1.55;margin-bottom:18px}
 .cloud-card .field{margin-bottom:12px}
 .cloud-card .btn{width:100%;margin-top:4px}
-.remember-email{display:flex;align-items:center;gap:8px;margin:12px 0;color:var(--muted);font-size:13px}
-.remember-email input{width:16px;height:16px;accent-color:var(--gold)}
 .cloud-status{min-height:20px;margin-top:12px;color:var(--muted);font-size:12px;line-height:1.5}
 
 @media(max-width:640px){
@@ -231,10 +229,9 @@ body.tech .fab{display:flex}
 <div class="cloud-gate" id="cloudGate">
   <form class="cloud-card" id="cloudLogin">
     <h2>Acesso ao banco</h2>
-    <p>Entre com sua conta do Supabase. Técnicos podem consultar e editar; funcionários podem apenas consultar.</p>
+    <p>Entre com a conta compartilhada do Supabase para carregar e salvar os valores de reparo.</p>
     <div class="field"><label for="cloudEmail">E-mail</label><input class="inp" id="cloudEmail" type="email" autocomplete="username" required></div>
     <div class="field"><label for="cloudPassword">Senha</label><input class="inp" id="cloudPassword" type="password" autocomplete="current-password" required></div>
-    <label class="remember-email"><input id="rememberEmail" type="checkbox"> Lembrar meu e-mail neste dispositivo</label>
     <button class="btn gold" id="cloudLoginButton" type="submit">Entrar e sincronizar</button>
     <div class="cloud-status" id="cloudLoginStatus" role="status" aria-live="polite"></div>
   </form>
@@ -254,7 +251,7 @@ body.tech .fab{display:flex}
       </div>
       <button class="tech-btn" id="techBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="lockIco"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        <span id="techLabel">Sair</span>
+        <span id="techLabel">Área do técnico</span>
       </button>
     </div>
 
@@ -263,6 +260,7 @@ body.tech .fab{display:flex}
       <div class="acts">
         <button class="mini" id="expBtn">Exportar backup</button>
         <button class="mini" id="impBtn">Importar backup</button>
+        <button class="mini" id="pinBtn">Alterar PIN</button>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -289,7 +287,7 @@ body.tech .fab{display:flex}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script>
-const KEY='reparos_db_v1', EMAILKEY='reparos_email_v1';
+const KEY='reparos_db_v1', PINKEY='reparos_pin_v1';
 const CLOUD_TABLE='repair_state';
 const DEFAULT_REPAIRS=['Troca de tela','Troca de bateria','Conector de carga','Câmera traseira','Câmera frontal','Alto-falante','Microfone','Tampa traseira','Placa / Software'];
 
@@ -318,12 +316,14 @@ try{
   const saved=JSON.parse(localStorage.getItem(KEY));
   db=saved&&Array.isArray(saved.models)&&Array.isArray(saved.repairs)?saved:seed();
 }catch(e){db=seed()}
-let cloudClient=null, cloudReady=false, cloudRole=null, cloudSaveTimer=null, cloudSaveQueue=Promise.resolve();
+let cloudClient=null, cloudReady=false, cloudSaveTimer=null, cloudSaveQueue=Promise.resolve();
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(db))}
   catch(e){toast('Não foi possível salvar o backup local')}
   if(cloudReady)queueCloudSave();
 }
+function getPin(){try{return localStorage.getItem(PINKEY)||'1234'}catch(e){return'1234'}}
+
 let tech=false, brandFilter='Todas';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -359,53 +359,26 @@ function queueCloudSave(){
 async function initializeCloud(){
   const status=$('#cloudLoginStatus');
   status.textContent='Carregando dados salvos...';
-  const {data:userData,error:userError}=await cloudClient.auth.getUser();
-  if(userError)throw userError;
-  if(!userData.user)throw new Error('A sessão expirou. Entre novamente.');
-  const {data:roleData,error:roleError}=await cloudClient
-    .from('repair_user_roles').select('role').eq('user_id',userData.user.id).maybeSingle();
-  if(roleError)throw roleError;
-  if(!roleData||!['technician','employee'].includes(roleData.role)){
-    const {error:signOutError}=await cloudClient.auth.signOut();
-    if(signOutError)throw signOutError;
-    cloudReady=false;
-    throw new Error('Esta conta não possui um perfil autorizado. Peça ao administrador para configurar técnico ou funcionário.');
-  }
-  cloudRole=roleData.role;
   const {data,error}=await cloudClient.from(CLOUD_TABLE).select('payload').eq('id','shared').maybeSingle();
   if(error)throw error;
-  if(!data&&cloudRole!=='technician'){
-    const {error:signOutError}=await cloudClient.auth.signOut();
-    if(signOutError)throw signOutError;
-    throw new Error('Os dados ainda não foram inicializados. Entre primeiro com uma conta de técnico.');
-  }
   if(data){
     if(!data.payload||!Array.isArray(data.payload.models)||!Array.isArray(data.payload.repairs)){
       throw new Error('Os dados salvos no banco estão em um formato inválido.');
     }
     db=data.payload;
-  }
-  const hadLegacyPin=Object.prototype.hasOwnProperty.call(db,'techPin');
-  delete db.techPin;
-  if(!data||hadLegacyPin){
+  }else{
     const {error:saveError}=await cloudClient.from(CLOUD_TABLE).upsert({
       id:'shared',payload:db,updated_at:new Date().toISOString()
     });
     if(saveError)throw saveError;
   }
-  try{
-    localStorage.setItem(KEY,JSON.stringify(db));
-  }
+  try{localStorage.setItem(KEY,JSON.stringify(db))}
   catch(e){console.error('Não foi possível atualizar o backup local.',e)}
   cloudReady=true;
-  tech=cloudRole==='technician';
-  document.body.classList.toggle('tech',tech);
-  $('#techLabel').textContent=tech?'Sair (técnico)':'Sair (funcionário)';
-  $('#lockIco').innerHTML='<path d="M9 10V7a3 3 0 0 1 5.8-1M5 11h14v10H5z"/><path d="m10 15 2 2 4-4"/>';
-  $('#cloudStatus').textContent=tech?'Conectado como técnico':'Conectado como funcionário';
   render();
   $('#cloudGate').hidden=true;
   $('#cloudLoginStatus').textContent='';
+  $('#cloudStatus').textContent='Banco conectado';
 }
 
 async function startCloud(){
@@ -425,15 +398,6 @@ async function startCloud(){
   const {data,error}=await cloudClient.auth.getSession();
   if(error)throw error;
   if(data.session)await initializeCloud();
-  try{
-    const rememberedEmail=localStorage.getItem(EMAILKEY);
-    if(rememberedEmail){
-      $('#cloudEmail').value=rememberedEmail;
-      $('#rememberEmail').checked=true;
-    }
-  }catch(storageError){
-    console.error('Não foi possível carregar o e-mail lembrado.',storageError);
-  }
 }
 
 $('#cloudLogin').addEventListener('submit',async event=>{
@@ -442,17 +406,10 @@ $('#cloudLogin').addEventListener('submit',async event=>{
   button.disabled=true;
   status.textContent='Validando acesso...';
   try{
-    const email=$('#cloudEmail').value.trim();
     const {error}=await cloudClient.auth.signInWithPassword({
-      email,password:$('#cloudPassword').value
+      email:$('#cloudEmail').value.trim(),password:$('#cloudPassword').value
     });
     if(error)throw error;
-    try{
-      if($('#rememberEmail').checked)localStorage.setItem(EMAILKEY,email);
-      else localStorage.removeItem(EMAILKEY);
-    }catch(storageError){
-      console.error('Não foi possível salvar a preferência de e-mail.',storageError);
-    }
     await initializeCloud();
   }catch(error){
     console.error('Não foi possível conectar ao banco de reparos.',error);
@@ -553,21 +510,28 @@ function delRepair(i){
 function closeSheet(){close()}
 window.closeSheet=closeSheet;window.saveModel=saveModel;window.delModel=delModel;window.addRepair=addRepair;window.delRepair=delRepair;
 
-/* ---------- Sessão ---------- */
-$('#techBtn').onclick=async()=>{
-  if(!cloudClient)return;
-  try{
-    const {error}=await cloudClient.auth.signOut();
-    if(error)throw error;
-    cloudReady=false;cloudRole=null;tech=false;document.body.classList.remove('tech');
-    $('#cloudGate').hidden=false;$('#cloudPassword').value='';
-    $('#cloudStatus').textContent='Desconectado';
-  }catch(error){
-    console.error('Falha ao sair da conta.',error);
-    toast('Não foi possível sair: '+error.message);
-  }
+/* ---------- Modo técnico ---------- */
+function setTech(on){
+  tech=on;document.body.classList.toggle('tech',on);
+  $('#techLabel').textContent=on?'Sair do modo técnico':'Área do técnico';
+  $('#lockIco').innerHTML=on?'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>':'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+  render();
+}
+$('#techBtn').onclick=()=>{
+  if(tech){setTech(false);toast('Modo técnico desativado');return}
+  open(`<div class="pin"><h2>Área do técnico</h2><p>Digite o PIN para editar valores e cadastrar modelos.</p>
+  <input class="inp" id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+  <div class="err" id="pinErr"></div>
+  <div class="actions" style="margin-top:6px"><button class="btn ghost" onclick="closeSheet()">Cancelar</button><button class="btn gold" id="pinOk">Entrar</button></div></div>`,'pin');
+  const inp=$('#pinIn');setTimeout(()=>inp.focus(),50);
+  const go=()=>{if(inp.value===getPin()){close();setTech(true);toast('Modo técnico ativado')}else{$('#pinErr').textContent='PIN incorreto';inp.value='';inp.focus()}};
+  $('#pinOk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
 };
 $('#fab').onclick=()=>editor(null);
+$('#pinBtn').onclick=()=>{
+  const n=prompt('Digite o novo PIN (4 a 8 números):');
+  if(n&&/^\d{4,8}$/.test(n)){try{localStorage.setItem(PINKEY,n)}catch(e){}toast('PIN alterado')}else if(n!==null)toast('PIN inválido');
+};
 $('#expBtn').onclick=()=>{
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
@@ -577,11 +541,9 @@ $('#impBtn').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{
-    try{const d=JSON.parse(r.result);if(!Array.isArray(d.models)||!Array.isArray(d.repairs))throw 0;
+    try{const d=JSON.parse(r.result);if(!d.models||!d.repairs)throw 0;
       if(!confirm('Isso substituirá todos os dados atuais. Continuar?'))return;
-      delete d.techPin;
-      db=d;
-      save();brandFilter='Todas';render();toast('Backup importado')}
+      db=d;save();brandFilter='Todas';render();toast('Backup importado')}
     catch(x){toast('Arquivo inválido')}
   };r.readAsText(f);e.target.value='';
 };
