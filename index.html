@@ -196,6 +196,21 @@ body.tech .fab{display:flex}
 .pin .inp{text-align:center;font-size:22px;letter-spacing:8px}
 .pin .err{color:var(--danger);font-size:13px;min-height:18px;margin:8px 0}
 
+.cloud-gate{
+  position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;
+  background:rgba(4,7,18,.92);backdrop-filter:blur(8px);
+}
+.cloud-gate[hidden]{display:none}
+.cloud-card{
+  width:100%;max-width:420px;padding:26px;border-radius:20px;background:var(--card);
+  border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.5);
+}
+.cloud-card h2{font-family:'Playfair Display',serif;font-size:25px;margin-bottom:8px}
+.cloud-card p{color:var(--muted);font-size:13px;line-height:1.55;margin-bottom:18px}
+.cloud-card .field{margin-bottom:12px}
+.cloud-card .btn{width:100%;margin-top:4px}
+.cloud-status{min-height:20px;margin-top:12px;color:var(--muted);font-size:12px;line-height:1.5}
+
 @media(max-width:640px){
   h1{font-size:21px}
   .tech-btn span{display:none}
@@ -211,6 +226,17 @@ body.tech .fab{display:flex}
 </head>
 <body>
 
+<div class="cloud-gate" id="cloudGate">
+  <form class="cloud-card" id="cloudLogin">
+    <h2>Acesso ao banco</h2>
+    <p>Entre com a conta compartilhada do Supabase para carregar e salvar os valores de reparo.</p>
+    <div class="field"><label for="cloudEmail">E-mail</label><input class="inp" id="cloudEmail" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="cloudPassword">Senha</label><input class="inp" id="cloudPassword" type="password" autocomplete="current-password" required></div>
+    <button class="btn gold" id="cloudLoginButton" type="submit">Entrar e sincronizar</button>
+    <div class="cloud-status" id="cloudLoginStatus" role="status" aria-live="polite"></div>
+  </form>
+</div>
+
 <div class="wrap">
   <header>
     <div class="top">
@@ -220,7 +246,7 @@ body.tech .fab{display:flex}
         </div>
         <div>
           <h1>Tabela de Reparos</h1>
-          <div class="sub">Consulta rápida de valores de conserto</div>
+          <div class="sub" id="cloudStatus" aria-live="polite">Conectando ao banco...</div>
         </div>
       </div>
       <button class="tech-btn" id="techBtn">
@@ -258,8 +284,11 @@ body.tech .fab{display:flex}
 <div class="overlay" id="ov"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"><i></i><span id="toastTxt"></span></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
 const KEY='reparos_db_v1', PINKEY='reparos_pin_v1';
+const CLOUD_TABLE='repair_state';
 const DEFAULT_REPAIRS=['Troca de tela','Troca de bateria','Conector de carga','Câmera traseira','Câmera frontal','Alto-falante','Microfone','Tampa traseira','Placa / Software'];
 
 /* Dados de exemplo — o técnico deve ajustar para os valores reais */
@@ -282,9 +311,17 @@ function seed(){
 }
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
-let db; try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!db||!db.models){db=seed();save()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+let db;
+try{
+  const saved=JSON.parse(localStorage.getItem(KEY));
+  db=saved&&Array.isArray(saved.models)&&Array.isArray(saved.repairs)?saved:seed();
+}catch(e){db=seed()}
+let cloudClient=null, cloudReady=false, cloudSaveTimer=null, cloudSaveQueue=Promise.resolve();
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db))}
+  catch(e){toast('Não foi possível salvar o backup local')}
+  if(cloudReady)queueCloudSave();
+}
 function getPin(){try{return localStorage.getItem(PINKEY)||'1234'}catch(e){return'1234'}}
 
 let tech=false, brandFilter='Todas';
@@ -299,6 +336,88 @@ const ICON={
 };
 
 function toast(t){const e=$('#toast');$('#toastTxt').textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
+
+function queueCloudSave(){
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(()=>{
+    const snapshot=JSON.parse(JSON.stringify(db));
+    $('#cloudStatus').textContent='Salvando alterações...';
+    cloudSaveQueue=cloudSaveQueue.then(async()=>{
+      const {error}=await cloudClient.from(CLOUD_TABLE).upsert({
+        id:'shared',payload:snapshot,updated_at:new Date().toISOString()
+      });
+      if(error)throw error;
+      $('#cloudStatus').textContent='Alterações salvas no banco';
+    }).catch(error=>{
+      console.error('Falha ao salvar dados de reparo no Supabase.',error);
+      $('#cloudStatus').textContent='Erro ao salvar no banco';
+      toast('Falha ao salvar no banco: '+error.message);
+    });
+  },500);
+}
+
+async function initializeCloud(){
+  const status=$('#cloudLoginStatus');
+  status.textContent='Carregando dados salvos...';
+  const {data,error}=await cloudClient.from(CLOUD_TABLE).select('payload').eq('id','shared').maybeSingle();
+  if(error)throw error;
+  if(data){
+    if(!data.payload||!Array.isArray(data.payload.models)||!Array.isArray(data.payload.repairs)){
+      throw new Error('Os dados salvos no banco estão em um formato inválido.');
+    }
+    db=data.payload;
+  }else{
+    const {error:saveError}=await cloudClient.from(CLOUD_TABLE).upsert({
+      id:'shared',payload:db,updated_at:new Date().toISOString()
+    });
+    if(saveError)throw saveError;
+  }
+  try{localStorage.setItem(KEY,JSON.stringify(db))}
+  catch(e){console.error('Não foi possível atualizar o backup local.',e)}
+  cloudReady=true;
+  render();
+  $('#cloudGate').hidden=true;
+  $('#cloudLoginStatus').textContent='';
+  $('#cloudStatus').textContent='Banco conectado';
+}
+
+async function startCloud(){
+  const status=$('#cloudLoginStatus');
+  const config=window.APP_SUPABASE_CONFIG||{};
+  if(!config.url||!config.anonKey){
+    status.textContent='Configure a URL e a chave pública do Supabase em supabase-config.js.';
+    $('#cloudLoginButton').disabled=true;
+    return;
+  }
+  if(!window.supabase?.createClient){
+    status.textContent='Não foi possível carregar o cliente Supabase. Verifique a conexão.';
+    $('#cloudLoginButton').disabled=true;
+    return;
+  }
+  cloudClient=window.supabase.createClient(config.url,config.anonKey);
+  const {data,error}=await cloudClient.auth.getSession();
+  if(error)throw error;
+  if(data.session)await initializeCloud();
+}
+
+$('#cloudLogin').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=$('#cloudLoginButton'),status=$('#cloudLoginStatus');
+  button.disabled=true;
+  status.textContent='Validando acesso...';
+  try{
+    const {error}=await cloudClient.auth.signInWithPassword({
+      email:$('#cloudEmail').value.trim(),password:$('#cloudPassword').value
+    });
+    if(error)throw error;
+    await initializeCloud();
+  }catch(error){
+    console.error('Não foi possível conectar ao banco de reparos.',error);
+    status.textContent='Falha ao conectar: '+error.message;
+  }finally{
+    button.disabled=false;
+  }
+});
 
 /* ---------- Lista ---------- */
 function brands(){return ['Todas',...[...new Set(db.models.map(m=>m.brand))].sort((a,b)=>a.localeCompare(b))]}
@@ -430,6 +549,11 @@ $('#file').onchange=e=>{
 };
 
 render();
+startCloud().catch(error=>{
+  console.error('Falha ao iniciar a conexão com o Supabase.',error);
+  $('#cloudLoginStatus').textContent='Falha ao verificar o acesso: '+error.message;
+});
 </script>
 </body>
 </html>
+   
