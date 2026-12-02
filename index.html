@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Tabela de Reparos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a33; --card:#151e3a; --card2:#1a2547;
+  --line:rgba(255,255,255,.08); --text:#eef1fb; --muted:#8e99bd;
+  --gold:#d6b36a; --gold2:#f0d79a; --ok:#4fd1a1; --danger:#ff6b7a;
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(900px 500px at 85% -10%,rgba(214,179,106,.14),transparent 60%),
+    radial-gradient(800px 500px at -10% 10%,rgba(90,110,255,.16),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  padding-bottom:110px;
+}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+input,select{font-family:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+
+/* Header */
+header{padding:calc(env(safe-area-inset-top) + 22px) 0 10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--gold),#a98339);color:#1a1405;
+  box-shadow:0 8px 24px rgba(214,179,106,.3);
+}
+.logo svg{width:24px;height:24px}
+h1{font-family:'Playfair Display',serif;font-size:24px;letter-spacing:.2px;line-height:1.1}
+.sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.tech-btn{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px;font-weight:500;
+  transition:.2s;
+}
+.tech-btn:hover{background:rgba(255,255,255,.09)}
+.tech-btn svg{width:16px;height:16px}
+body.tech .tech-btn{background:rgba(214,179,106,.14);border-color:rgba(214,179,106,.45);color:var(--gold2)}
+
+.tech-bar{
+  display:none;margin-top:16px;padding:12px 14px;border-radius:14px;
+  background:linear-gradient(90deg,rgba(214,179,106,.14),rgba(214,179,106,.04));
+  border:1px solid rgba(214,179,106,.3);font-size:13px;color:var(--gold2);
+  align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+body.tech .tech-bar{display:flex}
+.tech-bar .acts{display:flex;gap:8px;flex-wrap:wrap}
+.mini{padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08);font-size:12px;font-weight:500;border:1px solid var(--line)}
+.mini:hover{background:rgba(255,255,255,.14)}
+
+/* Search */
+.search{
+  margin-top:20px;position:relative;
+}
+.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--muted)}
+.search input{
+  width:100%;padding:17px 18px 17px 52px;font-size:16px;border-radius:16px;outline:none;
+  background:var(--card);border:1px solid var(--line);transition:.2s;
+}
+.search input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(214,179,106,.14)}
+.search input::placeholder{color:var(--muted)}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);transition:.2s;
+}
+.chip:hover{color:var(--text)}
+.chip.on{background:linear-gradient(135deg,var(--gold),#b8923f);color:#1a1405;border-color:transparent;font-weight:600}
+
+.count{font-size:13px;color:var(--muted);margin:14px 2px 12px}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{
+  text-align:left;padding:18px;border-radius:var(--radius);
+  background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;overflow:hidden;
+  animation:rise .35s ease both;
+}
+.card:hover{transform:translateY(-3px);border-color:rgba(214,179,106,.45);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.card .b{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:600}
+.card .n{font-size:18px;font-weight:600;margin:6px 0 14px}
+.card .from{display:flex;align-items:flex-end;justify-content:space-between}
+.card .from small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.card .from strong{font-size:20px;font-weight:700}
+.card .go{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.06);transition:.2s
+}
+.card:hover .go{background:var(--gold);color:#1a1405}
+.card .go svg{width:16px;height:16px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.empty{
+  grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);
+  border:1px dashed var(--line);border-radius:var(--radius);
+}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+
+/* FAB */
+.fab{
+  position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);display:none;
+  align-items:center;gap:8px;padding:15px 22px;border-radius:999px;font-weight:600;font-size:14px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1405;
+  box-shadow:0 12px 30px rgba(214,179,106,.4);z-index:20;
+}
+body.tech .fab{display:flex}
+.fab svg{width:18px;height:18px}
+
+/* Sheet */
+.overlay{
+  position:fixed;inset:0;background:rgba(4,7,18,.7);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;z-index:50;padding:20px;
+}
+.overlay.open{display:flex}
+.sheet{
+  width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px;
+  background:linear-gradient(180deg,var(--card2),var(--bg2));border:1px solid var(--line);
+  box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .25s ease both;
+}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:none}}
+.sh-head{
+  padding:22px 22px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+  position:sticky;top:0;background:linear-gradient(180deg,var(--card2) 70%,transparent);z-index:2;
+}
+.sh-head .b{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:600}
+.sh-head h2{font-family:'Playfair Display',serif;font-size:26px;margin-top:4px}
+.x{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.07);display:grid;place-items:center;flex:none}
+.x svg{width:18px;height:18px}
+.sh-body{padding:4px 22px 22px}
+.row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 0;border-bottom:1px solid var(--line);
+}
+.row:last-child{border-bottom:none}
+.row .l{font-size:15px}
+.price{font-size:18px;font-weight:700;color:var(--gold2);white-space:nowrap}
+.price.none{font-size:13px;font-weight:500;color:var(--muted)}
+.upd{font-size:12px;color:var(--muted);text-align:center;padding-top:14px}
+
+/* form */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.inp{
+  width:100%;padding:13px 14px;border-radius:12px;font-size:15px;outline:none;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);transition:.2s;
+}
+.inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(214,179,106,.14)}
+.pr{display:flex;align-items:center;gap:8px}
+.pr .cur{position:relative;width:140px;flex:none}
+.pr .cur span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.pr .cur .inp{padding-left:38px;text-align:right}
+.pr .del{width:32px;height:32px;border-radius:9px;background:rgba(255,107,122,.1);color:var(--danger);display:grid;place-items:center;flex:none}
+.pr .del svg{width:14px;height:14px}
+.sec{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:20px 0 8px;font-weight:600}
+.add-line{display:flex;gap:8px;margin-top:8px}
+.btn{
+  padding:14px 18px;border-radius:14px;font-weight:600;font-size:14px;transition:.2s;
+}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1405}
+.btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.btn.red{background:rgba(255,107,122,.12);color:var(--danger)}
+.btn:hover{filter:brightness(1.08)}
+.actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.actions .btn.gold{flex:1;min-width:150px}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%) translateY(20px);
+  background:#0f1730;border:1px solid var(--line);padding:12px 20px;border-radius:999px;font-size:14px;
+  opacity:0;pointer-events:none;transition:.3s;z-index:90;display:flex;gap:8px;align-items:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.toast i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+
+.pin{max-width:360px;text-align:center;padding:28px 24px}
+.pin h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:6px}
+.pin p{font-size:13px;color:var(--muted);margin-bottom:18px}
+.pin .inp{text-align:center;font-size:22px;letter-spacing:8px}
+.pin .err{color:var(--danger);font-size:13px;min-height:18px;margin:8px 0}
+
+@media(max-width:640px){
+  h1{font-size:21px}
+  .tech-btn span{display:none}
+  .tech-btn{padding:11px}
+  .overlay{padding:0;align-items:flex-end}
+  .sheet{max-width:none;border-radius:24px 24px 0 0;max-height:94vh}
+  .overlay .pin{border-radius:24px;margin:auto 20px}
+  .overlay:has(.pin){align-items:center;padding:20px}
+  .grid{grid-template-columns:1fr}
+  .fab{left:20px;right:20px;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+        </div>
+        <div>
+          <h1>Tabela de Reparos</h1>
+          <div class="sub">Consulta rápida de valores de conserto</div>
+        </div>
+      </div>
+      <button class="tech-btn" id="techBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="lockIco"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span id="techLabel">Área do técnico</span>
+      </button>
+    </div>
+
+    <div class="tech-bar">
+      <div>🔧 Modo técnico ativo — toque em um modelo para editar os valores.</div>
+      <div class="acts">
+        <button class="mini" id="expBtn">Exportar backup</button>
+        <button class="mini" id="impBtn">Importar backup</button>
+        <button class="mini" id="pinBtn">Alterar PIN</button>
+        <input type="file" id="file" accept=".json" hidden>
+      </div>
+    </div>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar modelo… ex: iPhone 13, A54, Redmi" autocomplete="off">
+    </div>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <div class="count" id="count"></div>
+  <main class="grid" id="grid"></main>
+</div>
+
+<button class="fab" id="fab">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  Novo modelo
+</button>
+
+<div class="overlay" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"><i></i><span id="toastTxt"></span></div>
+
+<script>
+const KEY='reparos_db_v1', PINKEY='reparos_pin_v1';
+const DEFAULT_REPAIRS=['Troca de tela','Troca de bateria','Conector de carga','Câmera traseira','Câmera frontal','Alto-falante','Microfone','Tampa traseira','Placa / Software'];
+
+/* Dados de exemplo — o técnico deve ajustar para os valores reais */
+function seed(){
+  const m=(brand,name,v)=>({id:uid(),brand,name,updated:Date.now(),prices:Object.fromEntries(DEFAULT_REPAIRS.map((r,i)=>[r,v[i]??null]))});
+  return {
+    repairs:[...DEFAULT_REPAIRS],
+    models:[
+      m('Apple','iPhone 11',[450,220,180,260,150,140,120,200,null]),
+      m('Apple','iPhone 12',[650,250,200,320,180,160,130,260,null]),
+      m('Apple','iPhone 13',[850,280,220,380,200,170,140,300,null]),
+      m('Apple','iPhone 14',[1100,320,240,450,230,190,150,350,null]),
+      m('Samsung','Galaxy A14',[280,130,90,150,90,80,70,120,100]),
+      m('Samsung','Galaxy A54',[520,170,110,220,130,100,90,160,120]),
+      m('Samsung','Galaxy S22',[890,200,140,300,170,130,110,230,150]),
+      m('Xiaomi','Redmi Note 12',[330,140,95,160,95,85,75,130,100]),
+      m('Motorola','Moto G23',[260,120,85,140,85,75,65,110,90]),
+    ]
+  };
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+let db; try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!db||!db.models){db=seed();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function getPin(){try{return localStorage.getItem(PINKEY)||'1234'}catch(e){return'1234'}}
+
+let tech=false, brandFilter='Todas';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const ICON={
+  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+};
+
+function toast(t){const e=$('#toast');$('#toastTxt').textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
+
+/* ---------- Lista ---------- */
+function brands(){return ['Todas',...[...new Set(db.models.map(m=>m.brand))].sort((a,b)=>a.localeCompare(b))]}
+function render(){
+  $('#chips').innerHTML=brands().map(b=>`<button class="chip ${b===brandFilter?'on':''}" data-b="${esc(b)}">${esc(b)}</button>`).join('');
+  const q=norm($('#q').value.trim());
+  const list=db.models
+    .filter(m=>(brandFilter==='Todas'||m.brand===brandFilter)&&(!q||norm(m.brand+' '+m.name).includes(q)))
+    .sort((a,b)=>a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name,'pt',{numeric:true}));
+  $('#count').textContent=list.length+(list.length===1?' modelo encontrado':' modelos encontrados');
+  $('#grid').innerHTML=list.length?list.map((m,i)=>{
+    const vals=Object.values(m.prices).filter(v=>typeof v==='number');
+    const min=vals.length?Math.min(...vals):null;
+    return `<button class="card" data-id="${m.id}" style="animation-delay:${Math.min(i,12)*30}ms">
+      <div class="b">${esc(m.brand)}</div><div class="n">${esc(m.name)}</div>
+      <div class="from"><div><small>${min!==null?'A partir de':'Valores'}</small><strong>${min!==null?brl(min):'Sob consulta'}</strong></div><span class="go">${ICON.arrow}</span></div>
+    </button>`}).join('')
+    :`<div class="empty"><b>Nenhum modelo encontrado</b>Tente outro nome${tech?' ou cadastre um novo modelo.':'. Se o modelo não estiver na lista, consulte o técnico.'}</div>`;
+}
+$('#q').addEventListener('input',render);
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){brandFilter=b.dataset.b;render()}});
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openModel(c.dataset.id)});
+
+/* ---------- Sheet ---------- */
+function open(html,cls){const s=$('#sheet');s.className='sheet '+(cls||'');s.innerHTML=html;$('#ov').classList.add('open');document.body.style.overflow='hidden'}
+function close(){$('#ov').classList.remove('open');document.body.style.overflow=''}
+$('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+function openModel(id){
+  const m=db.models.find(x=>x.id===id); if(!m)return;
+  tech?editor(m):viewer(m);
+}
+function viewer(m){
+  const rows=db.repairs.map(r=>{const v=m.prices[r];
+    return `<div class="row"><span class="l">${esc(r)}</span>${typeof v==='number'?`<span class="price">${brl(v)}</span>`:`<span class="price none">Sob consulta</span>`}</div>`}).join('');
+  open(`<div class="sh-head"><div><div class="b">${esc(m.brand)}</div><h2>${esc(m.name)}</h2></div><button class="x" onclick="closeSheet()">${ICON.x}</button></div>
+  <div class="sh-body">${rows}<div class="upd">Atualizado em ${new Date(m.updated).toLocaleDateString('pt-BR')}</div></div>`);
+}
+function editor(m,forceNew){
+  const isNew=!m||!!forceNew;
+  m=m||{id:uid(),brand:'',name:'',prices:{},updated:Date.now()};
+  const bl=[...new Set(db.models.map(x=>x.brand))];
+  const rows=db.repairs.map((r,i)=>`<div class="row pr" style="padding:8px 0">
+    <span class="l" style="flex:1">${esc(r)}</span>
+    <div class="cur"><span>R$</span><input class="inp pv" data-r="${esc(r)}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="—" value="${typeof m.prices[r]==='number'?m.prices[r]:''}"></div>
+    <button class="del" title="Remover tipo de reparo" onclick="delRepair(${i})">${ICON.trash}</button></div>`).join('');
+  open(`<div class="sh-head"><div><div class="b">${isNew?'Cadastrar':'Editar'}</div><h2>${isNew?'Novo modelo':esc(m.name)}</h2></div><button class="x" onclick="closeSheet()">${ICON.x}</button></div>
+  <div class="sh-body">
+    <div class="field"><label>Marca</label><input class="inp" id="fBrand" list="bl" placeholder="Ex: Samsung" value="${esc(m.brand)}"><datalist id="bl">${bl.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
+    <div class="field"><label>Modelo</label><input class="inp" id="fName" placeholder="Ex: Galaxy A15" value="${esc(m.name)}"></div>
+    <div class="sec">Valores (deixe vazio = sob consulta)</div>
+    ${rows}
+    <div class="add-line"><input class="inp" id="newRep" placeholder="Novo tipo de reparo (ex: Vidro da câmera)"><button class="btn ghost" onclick="addRepair()">Adicionar</button></div>
+    <div class="actions">
+      <button class="btn gold" onclick="saveModel('${m.id}',${isNew})">Salvar</button>
+      ${isNew?'':`<button class="btn red" onclick="delModel('${m.id}')">Excluir</button>`}
+    </div></div>`);
+  window._cur=m;
+}
+function readForm(){
+  const m=window._cur;
+  m.brand=$('#fBrand').value.trim();m.name=$('#fName').value.trim();
+  document.querySelectorAll('.pv').forEach(i=>{m.prices[i.dataset.r]=i.value===''?null:Math.max(0,parseFloat(i.value))});
+  return m;
+}
+function saveModel(id,isNew){
+  const m=readForm();
+  if(!m.brand||!m.name){toast('Preencha marca e modelo');return}
+  if(db.models.some(x=>x.id!==id&&norm(x.brand)===norm(m.brand)&&norm(x.name)===norm(m.name))){toast('Esse modelo já existe');return}
+  m.updated=Date.now();
+  if(isNew)db.models.push(m);else db.models=db.models.map(x=>x.id===id?m:x);
+  save();close();render();toast(isNew?'Modelo cadastrado':'Valores atualizados');
+}
+function delModel(id){
+  if(!confirm('Excluir este modelo definitivamente?'))return;
+  db.models=db.models.filter(x=>x.id!==id);save();close();render();toast('Modelo excluído');
+}
+function addRepair(){
+  const m=readForm();const isNew=!db.models.some(x=>x.id===m.id);const n=$('#newRep').value.trim();
+  if(n&&!db.repairs.some(r=>norm(r)===norm(n))){db.repairs.push(n);save()}
+  editor(m,isNew);
+}
+function delRepair(i){
+  const m=readForm();const isNew=!db.models.some(x=>x.id===m.id);
+  if(!confirm(`Remover "${db.repairs[i]}" de todos os modelos?`))return;
+  const r=db.repairs.splice(i,1)[0];db.models.forEach(x=>delete x.prices[r]);delete m.prices[r];save();
+  editor(m,isNew);
+}
+function closeSheet(){close()}
+window.closeSheet=closeSheet;window.saveModel=saveModel;window.delModel=delModel;window.addRepair=addRepair;window.delRepair=delRepair;
+
+/* ---------- Modo técnico ---------- */
+function setTech(on){
+  tech=on;document.body.classList.toggle('tech',on);
+  $('#techLabel').textContent=on?'Sair do modo técnico':'Área do técnico';
+  $('#lockIco').innerHTML=on?'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>':'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+  render();
+}
+$('#techBtn').onclick=()=>{
+  if(tech){setTech(false);toast('Modo técnico desativado');return}
+  open(`<div class="pin"><h2>Área do técnico</h2><p>Digite o PIN para editar valores e cadastrar modelos.</p>
+  <input class="inp" id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+  <div class="err" id="pinErr"></div>
+  <div class="actions" style="margin-top:6px"><button class="btn ghost" onclick="closeSheet()">Cancelar</button><button class="btn gold" id="pinOk">Entrar</button></div></div>`,'pin');
+  const inp=$('#pinIn');setTimeout(()=>inp.focus(),50);
+  const go=()=>{if(inp.value===getPin()){close();setTech(true);toast('Modo técnico ativado')}else{$('#pinErr').textContent='PIN incorreto';inp.value='';inp.focus()}};
+  $('#pinOk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+};
+$('#fab').onclick=()=>editor(null);
+$('#pinBtn').onclick=()=>{
+  const n=prompt('Digite o novo PIN (4 a 8 números):');
+  if(n&&/^\d{4,8}$/.test(n)){try{localStorage.setItem(PINKEY,n)}catch(e){}toast('PIN alterado')}else if(n!==null)toast('PIN inválido');
+};
+$('#expBtn').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
+  a.download='reparos-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();toast('Backup exportado');
+};
+$('#impBtn').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{
+    try{const d=JSON.parse(r.result);if(!d.models||!d.repairs)throw 0;
+      if(!confirm('Isso substituirá todos os dados atuais. Continuar?'))return;
+      db=d;save();brandFilter='Todas';render();toast('Backup importado')}
+    catch(x){toast('Arquivo inválido')}
+  };r.readAsText(f);e.target.value='';
+};
+
+render();
+</script>
+</body>
+</html>
