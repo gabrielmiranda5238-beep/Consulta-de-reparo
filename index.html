@@ -51,6 +51,52 @@ h1{font-family:'Playfair Display',serif;font-size:24px;letter-spacing:.2px;line-
 .tech-btn:hover{background:rgba(255,255,255,.09)}
 .tech-btn svg{width:16px;height:16px}
 body.tech .tech-btn{background:rgba(214,179,106,.14);border-color:rgba(214,179,106,.45);color:var(--gold2)}
+.os-cta{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:16px;
+  padding:13px 18px;border-radius:14px;background:linear-gradient(135deg,var(--gold2),var(--gold));
+  color:#1a1405;font-size:14px;font-weight:700;transition:.2s;
+}
+.os-cta:hover{filter:brightness(1.08)}
+.os-cta svg{width:18px;height:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.form-grid .field{min-width:0}
+.form-grid .wide{grid-column:1/-1}
+.estimate{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);font-size:14px}
+.estimate strong{color:var(--gold2)}
+.select-wrap{position:relative}
+.select-wrap:after{
+  content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;
+  border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+  transform:translateY(-70%) rotate(45deg);pointer-events:none
+}
+select.inp{appearance:none;padding-right:42px;color-scheme:dark}
+select.inp option{background:var(--card2);color:var(--text)}
+select.inp:disabled{opacity:.65;cursor:not-allowed}
+.device-picker{position:relative}
+.device-results{
+  position:absolute;top:calc(100% - 8px);left:0;right:0;z-index:6;max-height:240px;overflow:auto;
+  padding:6px;border:1px solid rgba(214,179,106,.35);border-radius:12px;
+  background:var(--card2);box-shadow:0 18px 38px rgba(0,0,0,.5)
+}
+.device-results[hidden]{display:none}
+.device-option{
+  display:block;width:100%;padding:10px 12px;text-align:left;border-radius:8px;
+  background:transparent;font-size:14px
+}
+.device-option:hover,.device-option:focus{background:rgba(255,255,255,.08);outline:none}
+.device-option small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+.device-option.manual{border-top:1px solid var(--line);border-radius:0;color:var(--gold2);margin-top:4px}
+#serviceOrderResult{display:none}
+#serviceOrderResult.show{display:block;max-width:760px;margin:24px auto;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text)}
+#serviceOrderResult .order-sheet{padding:24px;background:linear-gradient(160deg,var(--card2),var(--card));border-radius:12px}
+#serviceOrderResult .order-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:12px}
+#serviceOrderResult .order-header h2{font-family:'Playfair Display',serif;font-size:24px;margin:0 0 6px}
+#serviceOrderResult .order-header p{margin:0;color:var(--muted)}
+#serviceOrderResult .number{text-align:right;font-size:13px;color:var(--muted)}
+#serviceOrderResult .order-row{padding:12px 0;border-bottom:1px solid var(--line)}
+#serviceOrderResult .order-label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px}
+#serviceOrderResult .signatures{display:flex;gap:48px;margin-top:56px}
+#serviceOrderResult .signatures div{flex:1;text-align:center;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--muted)}
 
 .tech-bar{
   display:none;margin-top:16px;padding:12px 14px;border-radius:14px;
@@ -62,6 +108,23 @@ body.tech .tech-bar{display:flex}
 .tech-bar .acts{display:flex;gap:8px;flex-wrap:wrap}
 .mini{padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08);font-size:12px;font-weight:500;border:1px solid var(--line)}
 .mini:hover{background:rgba(255,255,255,.14)}
+.app-tabs{display:flex;gap:8px;margin-top:18px;padding:5px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.app-tab{flex:1;padding:11px 14px;border-radius:10px;background:transparent;color:var(--muted);font-size:13px;font-weight:600}
+.app-tab[aria-selected="true"]{background:rgba(214,179,106,.16);color:var(--gold2)}
+.orders-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 14px}
+.orders-heading h2{font-family:'Playfair Display',serif;font-size:23px}
+.orders-heading p{font-size:12px;color:var(--muted);margin-top:4px}
+.orders-actions{display:flex;gap:8px}
+.orders-list{display:grid;gap:12px}
+.order-card{padding:18px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,var(--card2),var(--card))}
+.order-card-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}
+.order-card-head strong{color:var(--gold2);font-size:13px}
+.order-card-head small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.order-card h3{font-size:16px;margin-bottom:6px}
+.order-card p{color:var(--muted);font-size:13px;line-height:1.55}
+.order-card .actions{margin-top:14px}
+.orders-empty{padding:40px 20px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}
+body.orders-view .fab{display:none}
 
 /* Search */
 .search{
@@ -122,6 +185,7 @@ body.tech .tech-bar{display:flex}
   box-shadow:0 12px 30px rgba(214,179,106,.4);z-index:20;
 }
 body.tech .fab{display:flex}
+body.tech.orders-view .fab{display:none}
 .fab svg{width:18px;height:18px}
 
 /* Sheet */
@@ -215,12 +279,17 @@ body.tech .fab{display:flex}
   h1{font-size:21px}
   .tech-btn span{display:none}
   .tech-btn{padding:11px}
+  .orders-heading{align-items:flex-start;flex-direction:column}
+  .orders-actions{width:100%}
+  .orders-actions .mini,.orders-actions .btn{flex:1}
   .overlay{padding:0;align-items:flex-end}
   .sheet{max-width:none;border-radius:24px 24px 0 0;max-height:94vh}
   .overlay .pin{border-radius:24px;margin:auto 20px}
   .overlay:has(.pin){align-items:center;padding:20px}
   .grid{grid-template-columns:1fr}
   .fab{left:20px;right:20px;justify-content:center}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .wide{grid-column:auto}
 }
 </style>
 </head>
@@ -265,15 +334,38 @@ body.tech .fab{display:flex}
       </div>
     </div>
 
-    <div class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Buscar modelo… ex: iPhone 13, A54, Redmi" autocomplete="off">
+    <div class="app-tabs" role="tablist" aria-label="Seções da tabela de reparos">
+      <button class="app-tab" id="repairsTab" type="button" role="tab" aria-controls="repairsPanel" aria-selected="true">Tabela de reparos</button>
+      <button class="app-tab" id="ordersTab" type="button" role="tab" aria-controls="ordersPanel" aria-selected="false">Ordens de serviço</button>
     </div>
-    <div class="chips" id="chips"></div>
+
+    <div id="repairControls">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar modelo… ex: iPhone 13, A54, Redmi" autocomplete="off">
+      </div>
+      <button class="os-cta" id="serviceOrderBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l4 4v14H4V3z"/><path d="M8 3v5h8V3M8 13h8M8 17h5"/></svg>
+        Realizar ordem de serviço
+      </button>
+      <div class="chips" id="chips"></div>
+    </div>
   </header>
 
-  <div class="count" id="count"></div>
-  <main class="grid" id="grid"></main>
+  <section id="repairsPanel" role="tabpanel" aria-labelledby="repairsTab">
+    <div class="count" id="count"></div>
+    <main class="grid" id="grid"></main>
+  </section>
+  <section id="ordersPanel" role="tabpanel" aria-labelledby="ordersTab" hidden>
+    <div class="orders-heading">
+      <div><h2>Ordens de serviço</h2><p id="ordersCount">0 ordens de serviço</p></div>
+      <div class="orders-actions">
+        <button class="mini" id="refreshOrdersBtn" type="button">Atualizar</button>
+        <button class="btn gold" id="newOrderTabButton" type="button">Nova OS</button>
+      </div>
+    </div>
+    <div class="orders-list" id="ordersList"></div>
+  </section>
 </div>
 
 <button class="fab" id="fab">
@@ -289,6 +381,7 @@ body.tech .fab{display:flex}
 <script>
 const KEY='reparos_db_v1', PINKEY='reparos_pin_v1';
 const CLOUD_TABLE='repair_state';
+const ORDERS_TABLE='service_orders';
 const DEFAULT_REPAIRS=['Troca de tela','Troca de bateria','Conector de carga','Câmera traseira','Câmera frontal','Alto-falante','Microfone','Tampa traseira','Placa / Software'];
 
 /* Dados de exemplo — o técnico deve ajustar para os valores reais */
@@ -312,6 +405,7 @@ function seed(){
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
 let db;
+let serviceOrders=[];
 try{
   const saved=JSON.parse(localStorage.getItem(KEY));
   db=saved&&Array.isArray(saved.models)&&Array.isArray(saved.repairs)?saved:seed();
@@ -356,6 +450,23 @@ function queueCloudSave(){
   },500);
 }
 
+async function fetchServiceOrders(){
+  const {data,error}=await cloudClient.from(ORDERS_TABLE)
+    .select('id,order_number,payload,created_at,updated_at')
+    .order('created_at',{ascending:false});
+  if(error){
+    if(error.code==='PGRST205')throw new Error('A tabela service_orders não existe. Execute supabase/schema.sql no Supabase e tente novamente.');
+    throw error;
+  }
+  if(!Array.isArray(data))throw new Error('A resposta do banco de ordens de serviço está inválida.');
+  return data.map(row=>{
+    if(!row.payload||typeof row.payload!=='object'||Array.isArray(row.payload)){
+      throw new Error('Uma ordem de serviço está em formato inválido.');
+    }
+    return {...row.payload,id:row.id,orderNumber:row.order_number,createdAt:row.created_at,updatedAt:row.updated_at};
+  });
+}
+
 async function initializeCloud(){
   const status=$('#cloudLoginStatus');
   status.textContent='Carregando dados salvos...';
@@ -372,10 +483,12 @@ async function initializeCloud(){
     });
     if(saveError)throw saveError;
   }
+  serviceOrders=await fetchServiceOrders();
   try{localStorage.setItem(KEY,JSON.stringify(db))}
   catch(e){console.error('Não foi possível atualizar o backup local.',e)}
   cloudReady=true;
   render();
+  renderOrders();
   $('#cloudGate').hidden=true;
   $('#cloudLoginStatus').textContent='';
   $('#cloudStatus').textContent='Banco conectado';
@@ -437,6 +550,57 @@ function render(){
     </button>`}).join('')
     :`<div class="empty"><b>Nenhum modelo encontrado</b>Tente outro nome${tech?' ou cadastre um novo modelo.':'. Se o modelo não estiver na lista, consulte o técnico.'}</div>`;
 }
+function renderOrders(){
+  const count=serviceOrders.length;
+  $('#ordersCount').textContent=count+(count===1?' ordem de serviço':' ordens de serviço');
+  const orders=[...serviceOrders].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  $('#ordersList').innerHTML=orders.length?orders.map(order=>`<article class="order-card">
+    <div class="order-card-head"><div><strong>${esc(order.orderNumber)}</strong><small>${new Date(order.createdAt).toLocaleString('pt-BR')}</small></div></div>
+    <h3>${esc(order.customer)}</h3>
+    <p>${esc(order.brand)} ${esc(order.model)} · ${esc(order.service)}<br>
+      Telefone: ${esc(order.phone)}<br>
+      Valor: ${typeof order.estimatedPrice==='number'?brl(order.estimatedPrice):'Sob avaliação'}</p>
+    <div class="actions">
+      <button class="mini" type="button" data-view-order="${esc(order.id)}">Visualizar</button>
+      ${tech?`<button class="mini" type="button" data-edit-order="${esc(order.id)}">Editar</button>`:''}
+    </div>
+  </article>`).join(''):'<div class="orders-empty">Nenhuma ordem de serviço cadastrada.</div>';
+}
+async function refreshOrders(showMessage){
+  if(!cloudReady)return;
+  const button=$('#refreshOrdersBtn');
+  button.disabled=true;
+  try{
+    serviceOrders=await fetchServiceOrders();
+    renderOrders();
+    if(showMessage)toast('Lista de ordens atualizada');
+  }catch(error){
+    console.error('Não foi possível carregar as ordens de serviço.',error);
+    toast('Falha ao carregar ordens: '+error.message);
+  }finally{
+    button.disabled=false;
+  }
+}
+function setTab(tab){
+  const showOrders=tab==='orders';
+  document.body.classList.toggle('orders-view',showOrders);
+  $('#repairsTab').setAttribute('aria-selected',String(!showOrders));
+  $('#ordersTab').setAttribute('aria-selected',String(showOrders));
+  $('#repairControls').hidden=showOrders;
+  $('#repairsPanel').hidden=showOrders;
+  $('#ordersPanel').hidden=!showOrders;
+  if(showOrders)refreshOrders(false);
+}
+$('#repairsTab').addEventListener('click',()=>setTab('repairs'));
+$('#ordersTab').addEventListener('click',()=>setTab('orders'));
+$('#refreshOrdersBtn').addEventListener('click',()=>refreshOrders(true));
+$('#newOrderTabButton').addEventListener('click',openServiceOrder);
+$('#ordersList').addEventListener('click',event=>{
+  const view=event.target.closest('[data-view-order]');
+  if(view){openOrderDetails(view.dataset.viewOrder);return}
+  const edit=event.target.closest('[data-edit-order]');
+  if(edit&&tech)openOrderEditor(edit.dataset.editOrder);
+});
 $('#q').addEventListener('input',render);
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){brandFilter=b.dataset.b;render()}});
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openModel(c.dataset.id)});
@@ -510,12 +674,224 @@ function delRepair(i){
 function closeSheet(){close()}
 window.closeSheet=closeSheet;window.saveModel=saveModel;window.delModel=delModel;window.addRepair=addRepair;window.delRepair=delRepair;
 
+/* ---------- Ordem de serviço ---------- */
+function openServiceOrder(){
+  let selectedModel=null;
+  open(`<div class="sh-head"><div><div class="b">Atendimento</div><h2>Ordem de serviço</h2></div><button class="x" type="button" onclick="closeSheet()" aria-label="Fechar">${ICON.x}</button></div>
+  <form class="sh-body" id="serviceOrderForm">
+    <div class="form-grid">
+      <div class="field"><label for="osCustomer">Nome do cliente *</label><input class="inp" id="osCustomer" name="customer" autocomplete="name" required></div>
+      <div class="field"><label for="osPhone">Telefone *</label><input class="inp" id="osPhone" name="phone" type="tel" autocomplete="tel" required></div>
+      <div class="field wide device-picker">
+        <label for="osDeviceSearch">Buscar aparelho cadastrado *</label>
+        <input class="inp" id="osDeviceSearch" type="search" autocomplete="off" placeholder="Digite a marca ou o modelo" role="combobox" aria-controls="osDeviceResults" aria-expanded="false">
+        <div class="device-results" id="osDeviceResults" role="listbox" hidden></div>
+      </div>
+      <div class="field"><label for="osBrand">Marca do aparelho *</label><input class="inp" id="osBrand" name="brand" required readonly placeholder="Selecione um aparelho ou informe manualmente"></div>
+      <div class="field"><label for="osModel">Modelo *</label><input class="inp" id="osModel" name="model" required readonly placeholder="Selecione um aparelho ou informe manualmente"></div>
+      <div class="field wide"><label for="osService">Serviço solicitado *</label><div class="select-wrap"><select class="inp" id="osService" name="service" required disabled><option value="">Selecione um aparelho primeiro</option></select></div></div>
+      <div class="field wide"><label for="osIssue">Defeito relatado *</label><textarea class="inp" id="osIssue" name="issue" rows="3" required></textarea></div>
+      <div class="field wide"><div class="estimate">Valor estimado: <strong id="osEstimate">Sob avaliação</strong></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" type="button" onclick="closeSheet()">Cancelar</button>
+      <button class="btn gold" type="submit">Gerar ordem de serviço</button>
+    </div>
+  </form>`);
+
+  const form=$('#serviceOrderForm');
+  const search=$('#osDeviceSearch');
+  const results=$('#osDeviceResults');
+  const brandInput=$('#osBrand');
+  const modelInput=$('#osModel');
+  const serviceSelect=$('#osService');
+  const setResultsOpen=on=>{
+    results.hidden=!on;
+    search.setAttribute('aria-expanded',String(on));
+  };
+  const serviceOptions=model=>{
+    serviceSelect.innerHTML='<option value="">Selecione um serviço</option>'+db.repairs.map(repair=>{
+      const price=model&&typeof model.prices[repair]==='number'?` — ${brl(model.prices[repair])}`:' — Sob consulta';
+      return `<option value="${esc(repair)}">${esc(repair+price)}</option>`;
+    }).join('');
+    serviceSelect.disabled=false;
+    updateEstimate();
+  };
+  const setManualDevice=()=>{
+    selectedModel=null;
+    brandInput.value='';
+    modelInput.value='';
+    brandInput.readOnly=false;
+    modelInput.readOnly=false;
+    brandInput.placeholder='Digite a marca';
+    modelInput.placeholder='Digite o modelo';
+    search.value='';
+    search.placeholder='Aparelho não cadastrado';
+    serviceOptions(null);
+    setResultsOpen(false);
+    brandInput.focus();
+  };
+  const selectDevice=model=>{
+    selectedModel=model;
+    brandInput.value=model.brand;
+    modelInput.value=model.name;
+    brandInput.readOnly=true;
+    modelInput.readOnly=true;
+    search.value=`${model.brand} ${model.name}`;
+    search.placeholder='Buscar outro aparelho';
+    serviceOptions(model);
+    setResultsOpen(false);
+  };
+  const renderDeviceResults=()=>{
+    const query=norm(search.value.trim());
+    const matches=db.models
+      .filter(model=>!query||norm(model.brand+' '+model.name).includes(query))
+      .sort((a,b)=>a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name,'pt',{numeric:true}));
+    results.innerHTML=(matches.length?matches.map(model=>{
+      const priceCount=db.repairs.filter(repair=>typeof model.prices[repair]==='number').length;
+      return `<button class="device-option" type="button" role="option" data-device-id="${esc(model.id)}">${esc(model.brand)} — ${esc(model.name)}<small>${priceCount} serviço(s) com preço cadastrado</small></button>`;
+    }).join(''):'<div class="device-option">Nenhum aparelho encontrado</div>')+
+      '<button class="device-option manual" type="button" data-manual-device>Não encontrei: informar aparelho manualmente</button>';
+    setResultsOpen(true);
+  };
+  const updateEstimate=()=>{
+    const price=selectedModel&&selectedModel.prices[serviceSelect.value];
+    $('#osEstimate').textContent=typeof price==='number'?brl(price):'Sob avaliação';
+  };
+  search.addEventListener('focus',renderDeviceResults);
+  search.addEventListener('input',renderDeviceResults);
+  results.addEventListener('click',event=>{
+    const manual=event.target.closest('[data-manual-device]');
+    if(manual){setManualDevice();return}
+    const option=event.target.closest('[data-device-id]');
+    if(option){
+      const model=db.models.find(item=>item.id===option.dataset.deviceId);
+      if(model)selectDevice(model);
+    }
+  });
+  search.addEventListener('keydown',event=>{
+    if(event.key==='Escape')setResultsOpen(false);
+    if(event.key==='ArrowDown'&&results.querySelector('[data-device-id]')){
+      event.preventDefault();
+      results.querySelector('[data-device-id]').focus();
+    }
+  });
+  results.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){setResultsOpen(false);search.focus()}
+  });
+  serviceSelect.addEventListener('change',updateEstimate);
+  [brandInput,modelInput].forEach(input=>input.addEventListener('input',updateEstimate));
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const data=Object.fromEntries(new FormData(form).entries());
+    const price=selectedModel&&selectedModel.prices[data.service];
+    const now=new Date().toISOString();
+    const order={
+      id:uid(),
+      orderNumber:'OS-'+now.replace(/\D/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,5).toUpperCase(),
+      createdAt:now,updatedAt:now,
+      customer:data.customer.trim(),phone:data.phone.trim(),brand:data.brand.trim(),model:data.model.trim(),
+      service:data.service,issue:data.issue.trim(),estimatedPrice:typeof price==='number'?price:null,observation:''
+    };
+    const submitButton=form.querySelector('button[type="submit"]');
+    submitButton.disabled=true;
+    try{
+      const {error}=await cloudClient.from(ORDERS_TABLE).insert({
+        id:order.id,order_number:order.orderNumber,payload:order,
+        created_at:order.createdAt,updated_at:order.updatedAt
+      });
+      if(error)throw error;
+      serviceOrders.unshift(order);
+      renderOrders();
+      close();
+      setTab('orders');
+      toast('Ordem de serviço cadastrada');
+    }catch(error){
+      console.error('Não foi possível registrar a ordem de serviço.',error);
+      toast('Falha ao registrar OS: '+error.message);
+    }finally{
+      submitButton.disabled=false;
+    }
+  });
+  setTimeout(()=>search.focus(),50);
+}
+$('#serviceOrderBtn').addEventListener('click',openServiceOrder);
+
+function openOrderDetails(id){
+  const order=serviceOrders.find(item=>item.id===id);
+  if(!order)return;
+  const rows=[
+    ['Cliente',order.customer],['Telefone',order.phone],['Aparelho',order.brand+' '+order.model],
+    ['Serviço solicitado',order.service],['Defeito relatado',order.issue],
+    ['Valor estimado',typeof order.estimatedPrice==='number'?brl(order.estimatedPrice):'Sob avaliação'],
+    ['Observação do técnico',order.observation||'Nenhuma observação registrada']
+  ];
+  open(`<div class="sh-head"><div><div class="b">${esc(order.orderNumber)}</div><h2>Ordem de serviço</h2></div><button class="x" type="button" onclick="closeSheet()" aria-label="Fechar">${ICON.x}</button></div>
+    <div class="sh-body">${rows.map(([label,value])=>`<div class="row"><span class="l">${esc(label)}</span><span>${esc(value)}</span></div>`).join('')}
+    <div class="upd">Criada em ${new Date(order.createdAt).toLocaleString('pt-BR')}</div>
+    ${tech?'<div class="actions"><button class="btn gold" id="editOrderFromDetails" type="button">Editar OS</button></div>':''}</div>`);
+  if(tech)$('#editOrderFromDetails').addEventListener('click',()=>openOrderEditor(id));
+}
+function openOrderEditor(id){
+  if(!tech){toast('Ative o modo técnico para editar ordens');return}
+  const order=serviceOrders.find(item=>item.id===id);
+  if(!order)return;
+  open(`<div class="sh-head"><div><div class="b">${esc(order.orderNumber)}</div><h2>Editar ordem de serviço</h2></div><button class="x" type="button" onclick="closeSheet()" aria-label="Fechar">${ICON.x}</button></div>
+    <form class="sh-body" id="editOrderForm">
+      <div class="field"><label for="editOrderCustomer">Nome do cliente *</label><input class="inp" id="editOrderCustomer" name="customer" required value="${esc(order.customer)}"></div>
+      <div class="field"><label for="editOrderPhone">Telefone *</label><input class="inp" id="editOrderPhone" name="phone" type="tel" required value="${esc(order.phone)}"></div>
+      <div class="form-grid">
+        <div class="field"><label for="editOrderBrand">Marca *</label><input class="inp" id="editOrderBrand" name="brand" required value="${esc(order.brand)}"></div>
+        <div class="field"><label for="editOrderModel">Modelo *</label><input class="inp" id="editOrderModel" name="model" required value="${esc(order.model)}"></div>
+      </div>
+      <div class="field"><label for="editOrderService">Serviço solicitado *</label><input class="inp" id="editOrderService" name="service" required value="${esc(order.service)}"></div>
+      <div class="field"><label for="editOrderIssue">Defeito relatado *</label><textarea class="inp" id="editOrderIssue" name="issue" rows="3" required>${esc(order.issue)}</textarea></div>
+      <div class="field"><label for="editOrderPrice">Valor estimado</label><input class="inp" id="editOrderPrice" name="estimatedPrice" type="number" min="0" step="0.01" value="${typeof order.estimatedPrice==='number'?order.estimatedPrice:''}"></div>
+      <div class="field"><label for="editOrderObservation">Observação do técnico</label><textarea class="inp" id="editOrderObservation" name="observation" rows="3">${esc(order.observation||'')}</textarea></div>
+      <div class="actions"><button class="btn ghost" type="button" onclick="closeSheet()">Cancelar</button><button class="btn gold" type="submit">Salvar alterações</button></div>
+    </form>`);
+
+  $('#editOrderForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const form=event.currentTarget;
+    const data=Object.fromEntries(new FormData(form).entries());
+    const estimatedPrice=data.estimatedPrice===''?null:Number(data.estimatedPrice);
+    if(estimatedPrice!==null&&(!Number.isFinite(estimatedPrice)||estimatedPrice<0)){
+      toast('Informe um valor estimado válido');
+      return;
+    }
+    const updatedOrder={
+      ...order,customer:data.customer.trim(),phone:data.phone.trim(),brand:data.brand.trim(),
+      model:data.model.trim(),service:data.service.trim(),issue:data.issue.trim(),
+      estimatedPrice,observation:data.observation.trim(),updatedAt:new Date().toISOString()
+    };
+    const submitButton=form.querySelector('button[type="submit"]');
+    submitButton.disabled=true;
+    try{
+      const {error}=await cloudClient.from(ORDERS_TABLE)
+        .update({payload:updatedOrder,updated_at:updatedOrder.updatedAt})
+        .eq('id',order.id);
+      if(error)throw error;
+      serviceOrders=serviceOrders.map(item=>item.id===order.id?updatedOrder:item);
+      renderOrders();
+      close();
+      toast('Ordem de serviço atualizada');
+    }catch(error){
+      console.error('Não foi possível atualizar a ordem de serviço.',error);
+      toast('Falha ao atualizar OS: '+error.message);
+    }finally{
+      submitButton.disabled=false;
+    }
+  });
+}
+
 /* ---------- Modo técnico ---------- */
 function setTech(on){
   tech=on;document.body.classList.toggle('tech',on);
   $('#techLabel').textContent=on?'Sair do modo técnico':'Área do técnico';
   $('#lockIco').innerHTML=on?'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>':'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
   render();
+  renderOrders();
 }
 $('#techBtn').onclick=()=>{
   if(tech){setTech(false);toast('Modo técnico desativado');return}
